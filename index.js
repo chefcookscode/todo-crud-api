@@ -46,14 +46,19 @@
 // });
 
 
+
 const express = require("express");
 const app = express();
+
+app.use(express.json());
 
 let tasks = [
     { id: 1, title: "Learn JavaScript", done: true },
     { id: 2, title: "Learn Express", done: false },
     { id: 3, title: "Build CRUD API", done: false }
 ];
+
+let nextId = 4;
 
 // Root endpoint
 app.get("/", (req, res) => {
@@ -77,7 +82,6 @@ app.get("/tasks", (req, res) => {
 // Get a single task
 app.get("/tasks/:id", (req, res) => {
     const id = Number(req.params.id);
-
     const task = tasks.find(t => t.id === id);
 
     if (!task) {
@@ -87,6 +91,27 @@ app.get("/tasks/:id", (req, res) => {
     }
 
     res.json(task);
+});
+
+// Create a new task
+app.post("/tasks", (req, res) => {
+    const title = req.body?.title;
+
+    if (typeof title !== "string" || title.trim() === "") {
+        return res.status(400).json({
+            error: "Title is required"
+        });
+    }
+
+    const newTask = {
+        id: nextId++,
+        title: title.trim(),
+        done: false
+    };
+
+    tasks.push(newTask);
+
+    res.status(201).json(newTask);
 });
 
 // Start server
