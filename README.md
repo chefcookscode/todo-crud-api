@@ -136,3 +136,27 @@ the server restarts.
 ## Author
 
 Priyanshu Kumar Pandey
+
+
+
+## SQL Experiment
+
+I used DB Browser for SQLite to execute SQL queries
+directly on the database.
+
+Example query:
+
+```sql
+SELECT * FROM tasks WHERE done = 1;
+```
+
+This query returned all completed tasks.
+
+I also updated tasks directly using SQL and verified
+that the changes appeared in the API without
+restarting the server.
+
+## Database Screenshot
+
+![SQLite Database](screenshots/database.png)
+
