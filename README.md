@@ -1,21 +1,20 @@
 
-# Task API - CRUD REST API
+# Task API - CRUD REST API with SQLite
 
 A simple REST API for managing a to-do list using
-Node.js and Express.js.
+Node.js, Express.js and SQLite.
 
-This project was built as part of the FlyRank
-Internship Backend Development Track - Week 2.
+This project was developed as part of the FlyRank
+Internship Backend Development Track.
 
 ## Features
 
-- Create new tasks
-- Read all tasks
-- Read a single task
-- Update existing tasks
-- Delete tasks
-- Input validation
-- HTTP status codes and error handling
+- Create, read, update and delete tasks
+- Permanent data storage using SQLite
+- Automatic database and table creation
+- Automatic insertion of example tasks
+- Parameterized SQL queries
+- Input validation and error handling
 - Interactive Swagger UI documentation
 
 ## Tech Stack
@@ -23,6 +22,8 @@ Internship Backend Development Track - Week 2.
 - JavaScript
 - Node.js
 - Express.js
+- SQLite
+- better-sqlite3
 - Swagger UI
 - Git and GitHub
 
@@ -77,67 +78,45 @@ The server runs at http://localhost:3000
 | 400 | Bad Request |
 | 404 | Not Found |
 
-## Example Request
+## Why SQLite?
 
-Create a task:
+I chose SQLite because:
 
-```json
-{
-    "title": "Buy milk"
-}
-```
+- It is lightweight and easy to use.
+- It does not require a separate database server.
+- It stores data in a single file.
+- Data survives server restarts.
+- It is suitable for small applications.
 
-Example response:
+## Database Storage
 
-```json
-{
-    "id": 4,
-    "title": "Buy milk",
-    "done": false
-}
-```
+The application stores tasks in a SQLite database
+called tasks.db.
 
-## curl Test Output
-```
-HTTP/1.1 200 OK
-X-Powered-By: Express
-Content-Type: application/json; charset=utf-8
-Content-Length: 15
-ETag: W/"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg"
-Date: Sat, 28 Nov 2026 08:00:47 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
+The database and tasks table are created automatically
+when the application starts for the first time.
 
-{"status":"ok"}
-```
+The database contains three columns:
 
-## Swagger UI
+| Column | Data Type | Purpose |
+|--------|-----------|---------|
+| id | INTEGER | Unique task ID |
+| title | TEXT | Task name |
+| done | INTEGER | Completion status |
 
-Open http://localhost:3000/docs to test the API
-using Swagger UI.
+The database file is ignored by Git because it is
+automatically created on each new installation.
 
-![Swagger UI](screenshots/swagger-ui.png)
+## Week 2 vs Week 3
 
-## Data Storage
+| Week 2 | Week 3 |
+|--------|--------|
+| In-memory array | SQLite database |
+| Temporary storage | Persistent storage |
+| JavaScript array operations | SQL queries |
+| Data lost after restart | Data survives restart |
 
-The API uses an in-memory array to store tasks.
-No database is used. All changes are lost when
-the server restarts.
-
-## What I Learned
-
-- How REST APIs work
-- How to implement CRUD operations
-- How to validate incoming requests
-- How to use HTTP status codes
-- How to document APIs using Swagger UI
-- How to manage a project using Git and GitHub
-
-## Author
-
-Priyanshu Kumar Pandey
-
-
+The API endpoints and response formats remain unchanged.
 
 ## SQL Experiment
 
@@ -150,13 +129,49 @@ Example query:
 SELECT * FROM tasks WHERE done = 1;
 ```
 
-This query returned all completed tasks.
+This query returns all completed tasks.
 
-I also updated tasks directly using SQL and verified
-that the changes appeared in the API without
-restarting the server.
+I also updated and deleted tasks using SQL and verified
+that the changes appeared in the API without restarting
+the server.
+
+## Data Persistence Test
+
+I created tasks through the API, stopped the server,
+and started it again.
+
+The newly created tasks were still available.
+This confirmed that database persistence works.
+
+## curl Test Output
+
+[
+    {"id":1,"title":"Learn JavaScript","done":true},
+    {"id":2,"title":"Learn Express","done":false},
+    {"id":3,"title":"Build CRUD API","done":false}
+]
+
+## Swagger UI
+
+Open http://localhost:3000/docs to test the API.
+
+![Swagger UI](screenshots/swagger-ui.png)
 
 ## Database Screenshot
 
 ![SQLite Database](screenshots/database.png)
 
+## What I Learned
+
+- How REST APIs work
+- How to implement CRUD operations
+- How to connect Express with SQLite
+- How to execute SQL queries
+- How to use parameterized queries
+- How database persistence works
+- How to document APIs using Swagger UI
+- How to manage projects using Git and GitHub
+
+## Author
+
+Priyanshu Kumar Pandey
