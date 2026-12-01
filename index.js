@@ -33,13 +33,25 @@ app.get("/health", (req, res) => {
 
 // Get all tasks
 app.get("/tasks", (req, res) => {
-    res.json(tasks);
+    // res.json(tasks);
+
+    const rows = db.prepare("SELECT * FROM tasks").all();
+
+    const result = rows.map(task => ({
+        ...task,
+        done: Boolean(task.done)
+    }));
+
+    res.json(result);
 });
 
 // Get a single task
 app.get("/tasks/:id", (req, res) => {
     const id = Number(req.params.id);
-    const task = tasks.find(t => t.id === id);
+
+    const task = db.prepare(
+        "SELECT * FROM tasks WHERE id = ?"
+    ).get(id);
 
     if (!task) {
         return res.status(404).json({
@@ -47,7 +59,10 @@ app.get("/tasks/:id", (req, res) => {
         });
     }
 
-    res.json(task);
+    res.json({
+        ...task,
+        done: Boolean(task.done)
+    });
 });
 
 // Create a new task
