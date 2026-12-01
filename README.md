@@ -4,8 +4,6 @@
 A simple REST API for managing a to-do list using
 Node.js, Express.js and SQLite.
 
-This project was developed as part of the FlyRank
-Internship Backend Development Track.
 
 ## Features
 
