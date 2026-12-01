@@ -15,7 +15,7 @@ let tasks = [
     { id: 3, title: "Build CRUD API", done: false }
 ];
 
-let nextId = 4;
+
 
 // Root endpoint
 app.get("/", (req, res) => {
@@ -66,6 +66,7 @@ app.get("/tasks/:id", (req, res) => {
 });
 
 // Create a new task
+
 app.post("/tasks", (req, res) => {
     const title = req.body?.title;
 
@@ -75,16 +76,19 @@ app.post("/tasks", (req, res) => {
         });
     }
 
+    const result = db.prepare(
+        "INSERT INTO tasks (title, done) VALUES (?, ?)"
+    ).run(title.trim(), 0);
+
     const newTask = {
-        id: nextId++,
+        id: result.lastInsertRowid,
         title: title.trim(),
         done: false
     };
 
-    tasks.push(newTask);
-
     res.status(201).json(newTask);
 });
+
 
 // create PUT endpoint
 app.put("/tasks/:id", (req, res) => {
