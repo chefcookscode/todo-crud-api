@@ -9,11 +9,11 @@ app.use(express.json());
 
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-let tasks = [
-    { id: 1, title: "Learn JavaScript", done: true },
-    { id: 2, title: "Learn Express", done: false },
-    { id: 3, title: "Build CRUD API", done: false }
-];
+// let tasks = [
+//     { id: 1, title: "Learn JavaScript", done: true },
+//     { id: 2, title: "Learn Express", done: false },
+//     { id: 3, title: "Build CRUD API", done: false }
+// ];
 
 
 
@@ -91,9 +91,13 @@ app.post("/tasks", (req, res) => {
 
 
 // create PUT endpoint
+
 app.put("/tasks/:id", (req, res) => {
     const id = Number(req.params.id);
-    const task = tasks.find(t => t.id === id);
+
+    const task = db.prepare(
+        "SELECT * FROM tasks WHERE id = ?"
+    ).get(id);
 
     if (!task) {
         return res.status(404).json({
@@ -114,33 +118,42 @@ app.put("/tasks/:id", (req, res) => {
         });
     }
 
-    if (title !== undefined) {
-        task.title = title.trim();
-    }
+    const updatedTitle = title !== undefined
+        ? title.trim() : task.title;
 
-    if (done !== undefined) {
-        task.done = done;
-    }
+    const updatedDone = done !== undefined
+        ? Number(done) : task.done;
 
-    res.status(200).json(task);
+    db.prepare(
+        "UPDATE tasks SET title = ?, done = ? WHERE id = ?"
+    ).run(updatedTitle, updatedDone, id);
+
+    res.status(200).json({
+        id: id,
+        title: updatedTitle,
+        done: Boolean(updatedDone)
+    });
 });
 
+
 //delete endpoint
+
 app.delete("/tasks/:id", (req, res) => {
     const id = Number(req.params.id);
 
-    const index = tasks.findIndex(t => t.id === id);
+    const result = db.prepare(
+        "DELETE FROM tasks WHERE id = ?"
+    ).run(id);
 
-    if (index === -1) {
+    if (result.changes === 0) {
         return res.status(404).json({
             error: `Task ${id} not found`
         });
     }
 
-    tasks.splice(index, 1);
-
     res.status(204).send();
 });
+
 
 
 app.use((err, req, res, next) => {
